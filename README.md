@@ -6,9 +6,7 @@ Small tools I use with [Claude Code](https://claude.com/claude-code).
 
 `statusline/statusline-command.mjs` is a status line that shows how fast you are using your rate limit, not just how much of it is gone.
 
-```
-Claude · high  │  [▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀]  5h 40%  │  −10%  │  2h30m left  │  7d 22%  │  ctx 12%
-```
+![The status line at its default width](statusline/screenshots/default.svg)
 
 Reading it left to right:
 
@@ -18,11 +16,47 @@ Reading it left to right:
 - **`−10%`**: pace, which is usage minus time elapsed. Green at or below zero, amber up to +15, red above that.
 - **`2h30m left`**: time until the window resets
 - **`7d 22%`**: the longer window, as text
-- **`ctx 12%`**: how full the context window is. Amber from 70%, red from 90%.
+- **`ctx 12%`**: how full the context window is
 
-Before the rate limits are known, at the start of a session, the bar shows context usage instead.
+### What it looks like
 
-On a narrow terminal the bar shrinks first, then the less important parts are shortened or dropped, so the line never wraps.
+The images below are drawn from the script's real output by `statusline/screenshots/generate.mjs`. The model names and figures in them are sample data.
+
+**Pro and Max plans.** The bar tracks the 5-hour window, and the 7-day figure is shown as text. Here 40% is used with half the window gone, so the pace is 10 points under.
+
+![Pro and Max plans: the bar tracks the 5-hour window](statusline/screenshots/default.svg)
+
+**Ultra plan.** There is no 5-hour window, so the bar tracks the 7-day one. Here the effort level is switched on and the pace is slightly over, in amber.
+
+![Ultra plan: the bar tracks the 7-day window](statusline/screenshots/ultra.svg)
+
+**Using the limit too fast.** 85% is used with over three hours still to go. The top of the bar is far ahead of the bottom and the pace turns red.
+
+![Over pace: usage far ahead of time elapsed](statusline/screenshots/over-pace.svg)
+
+**Context nearly full.** The context figure turns amber from 70% and red from 90%.
+
+![Context window at 93 percent, shown in red](statusline/screenshots/context-full.svg)
+
+**A large context window.** Past 200,000 tokens the context figure turns amber and says so, even when the percentage is low.
+
+![Context over 200k tokens, flagged in amber](statusline/screenshots/context-over-200k.svg)
+
+**Start of a session.** Before the rate limits are known, the bar shows context usage instead. This one also has the cache part switched on, with the prompt cache expired.
+
+![Start of a session: the bar shows context usage](statusline/screenshots/session-start.svg)
+
+**A wide terminal, 160 columns.** Everything fits: effort level, a full-length bar and the prompt cache countdown.
+
+![A 160 column terminal with every part shown](statusline/screenshots/wide.svg)
+
+**A slim terminal, 80 columns.** With the same data and settings, the bar shrinks and the least important parts go first: the cache countdown, the effort level and the 7-day figure.
+
+![An 80 column terminal with a shorter bar and fewer parts](statusline/screenshots/narrow-80.svg)
+
+**A very slim terminal, 50 columns.** Only the model, a short bar, the usage figure and the context figure are left. The line never wraps.
+
+![A 50 column terminal with only the essential parts](statusline/screenshots/narrow-50.svg)
 
 ### What it reads
 
@@ -64,6 +98,7 @@ Set `STATUSLINE_EXTRAS` in the command to add them:
 
 ```bash
 node --test statusline/
+node statusline/screenshots/generate.mjs   # redraw the images
 ```
 
 ## Licence
